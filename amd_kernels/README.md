@@ -89,10 +89,10 @@ A walkthrough of the contract and of adding a kernel: [`docs/op_entries.md`](../
 - [`gemm/bf16_n129280_k5120`](gemm/bf16_n129280_k5120/README.md): the full-vocabulary lm_head, N 129280 x K 5120,
   bf16.
 - [`gemm/bf16_n32768_k8192`](gemm/bf16_n32768_k8192/README.md): the TP8 lm_head vocabulary shard, N 32768 x K 8192,
-  bf16.
+  bf16 or fp32 out.
 - [`gemm/bf16_skinny_common`](gemm/bf16_skinny_common/README.md): the dense bf16 linears of a 1-192 row decode step
-  (attention in/out projections, shared experts, latent down, lm_head, drafter context projection) on a load-time
-  packed weight, one tuned tile table.
+  (attention in/out projections, shared experts, latent down, lm_head, drafter context projection; Ergo's wo to 768
+  rows) on a load-time packed weight, one tuned tile table.
 - [`gemm/bf16_common`](gemm/bf16_common/README.md): bf16 GEMM entries (`bf16_latent_down_mxfp4_quant`,
   `bf16_linear_gather`): the shape -> package routing and the reason a call has no kernel.
 - [`gemm/bf16_n20480_k7168`](gemm/bf16_n20480_k7168/README.md): the TP8 lm_head vocabulary shard, with a row map and a
@@ -161,6 +161,8 @@ A walkthrough of the contract and of adding a kernel: [`docs/op_entries.md`](../
 - [`attention/bf16_qkv_norm_rope_insert_n1280_k8192_d128`](attention/bf16_qkv_norm_rope_insert_n1280_k8192_d128/README.md):
   Ergo TP8 attention prologue: QKV GEMM (N 1280, K 8192) + q / k RMS norm + interleaved RoPE + bf16 / e4m3 K / V
   insert, 1-512 rows, one launch.
+- [`attention/dcp8_context_gather_mla_idx`](attention/dcp8_context_gather_mla_idx/README.md):
+  eight-rank direct peer gather for MLA and indexer context rows.
 - [`attention/fp8kv_prefill_common`](attention/fp8kv_prefill_common/README.md): the paged FP8-KV prefill attention
   entry, routed by (query dtype, head_dim, query heads per KV head, page size).
 - [`attention/fp8kv_prefill_bf16mfma_gqa8_d128_p32`](attention/fp8kv_prefill_bf16mfma_gqa8_d128_p32/README.md):
